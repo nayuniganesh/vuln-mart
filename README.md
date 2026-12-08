@@ -215,8 +215,12 @@ Visual screenshot evidence directories are prepared under `docs/evidence/` (`app
 ## 20. Disclaimer
 
 **VulnMart** is created exclusively for **authorized educational cybersecurity training and local security testing**. All credentials, tokens, payment flows, and user records are synthetic. Never deploy this application on a public network or use its demonstration techniques against systems without explicit written authorization.
- 
+
+---
+
+# Royal Community
 
 
+Welcome to **Royal Community** — building, sharing, and exploring practical AI, tech, and developer workflows together. Follow our latest updates, reels, and breakdowns on Instagram: [@royal_ai_tech](https://www.instagram.com/royal_ai_tech?knvt=dzJwODJtM3NqbnZq).
 
- ROYAL COMMUNITY 
+---
