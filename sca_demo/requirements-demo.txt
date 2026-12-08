@@ -1,0 +1,15 @@
+# DS-047: Intentionally Outdated / Vulnerable Dependency Version Demonstration
+# ISOLATED STATIC FIXTURE ONLY — DO NOT RUN `pip install -r sca_demo/requirements-demo.txt`
+#
+# Examples of outdated versions flagged by SCA tools (e.g., pip-audit, Safety, Trivy, OSV):
+# - Flask==2.0.1      (patched in >= 2.3.2 / 3.x)
+# - Werkzeug==2.0.1   (patched in >= 3.0.6)
+# - Jinja2==3.0.1     (patched in >= 3.1.4)
+# - PyYAML==5.3.1     (patched in >= 6.0.1)
+# - Pillow==9.0.0     (patched in >= 10.3.0)
+
+Flask==2.0.1
+Werkzeug==2.0.1
+Jinja2==3.0.1
+PyYAML==5.3.1
+Pillow==9.0.0

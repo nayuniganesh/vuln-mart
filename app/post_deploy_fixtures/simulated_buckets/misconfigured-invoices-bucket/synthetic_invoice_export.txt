@@ -1,0 +1,5 @@
+DS-040 Synthetic Misconfigured Bucket Export
+Invoice ID: SIM-EXPORT-9001
+Customer: Synthetic Test Account (Demo Only)
+Note: Placed inside simulated_buckets/misconfigured-invoices-bucket/ to demonstrate
+public-read storage misconfiguration without real cloud accounts or customer data.

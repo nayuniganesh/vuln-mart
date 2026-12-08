@@ -1,0 +1,195 @@
+{% extends "base.html" %}
+{% from "partials/_product_card.html" import render_product_card with context %}
+
+{% block title %}{{ app_name }} — Curated Tech, Home &amp; Lifestyle Store{% endblock %}
+
+{% block content %}
+<!-- Hero Banner -->
+<section class="vm-hero py-5">
+  <div class="container py-lg-3">
+    <div class="row align-items-center g-4 g-lg-5">
+      <div class="col-lg-6">
+        <span class="vm-hero-badge mb-3">
+          <i class="bi bi-lightning-charge-fill"></i>
+          New Season Arrivals &bull; Up to 25% Off
+        </span>
+        <h1 class="display-5 vm-hero-title mb-3">
+          Thoughtful gear for work, home, and every day between.
+        </h1>
+        <p class="lead text-secondary mb-4">
+          Discover studio-grade audio, ergonomic workspace essentials, and minimalist home
+          favorites—backed by fast shipping and a 30-day satisfaction guarantee.
+        </p>
+        <div class="d-flex flex-wrap gap-3">
+          <a href="{{ url_for('main.products') }}" class="btn btn-vm-primary btn-lg rounded-pill px-4">
+            <i class="bi bi-bag me-2"></i>Shop Collection
+          </a>
+          <a
+            href="{{ url_for('main.products', category='electronics-audio') }}"
+            class="btn btn-outline-dark btn-lg rounded-pill px-4"
+          >
+            Explore Audio &amp; Tech
+          </a>
+        </div>
+
+        <div class="row g-3 mt-4 pt-2">
+          <div class="col-4">
+            <div class="fw-bold fs-5">10k+</div>
+            <div class="small text-muted">Happy Shoppers</div>
+          </div>
+          <div class="col-4">
+            <div class="fw-bold fs-5">4.8 / 5</div>
+            <div class="small text-muted">Average Rating</div>
+          </div>
+          <div class="col-4">
+            <div class="fw-bold fs-5">2-Year</div>
+            <div class="small text-muted">Product Warranty</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-lg-6">
+        <div class="vm-hero-showcase p-4 p-md-5">
+          <div class="row align-items-center g-3">
+            <div class="col-sm-7">
+              <span class="badge bg-primary bg-opacity-25 text-info border border-info border-opacity-25 rounded-pill mb-2">
+                Bestseller Spotlight
+              </span>
+              <h2 class="h3 fw-bold mb-2">AeroPulse Wireless ANC</h2>
+              <p class="small text-light opacity-75 mb-3">
+                Adaptive noise cancellation, 40-hour battery life, and ultra-plush studio comfort.
+              </p>
+              <div class="d-flex align-items-baseline gap-2 mb-3">
+                <span class="fs-4 fw-bold">$149.99</span>
+                <span class="small text-light opacity-50 text-decoration-line-through">$189.99</span>
+              </div>
+              <a href="{{ url_for('main.products', q='AeroPulse') }}" class="btn btn-light btn-sm rounded-pill px-3 fw-semibold">
+                Shop Now <i class="bi bi-arrow-right ms-1"></i>
+              </a>
+            </div>
+            <div class="col-sm-5 text-center">
+              <img
+                src="{{ url_for('static', filename='images/products/headphones.svg') }}"
+                alt="AeroPulse Wireless ANC Headphones"
+                class="img-fluid rounded-4 shadow-sm bg-white p-2"
+              >
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Trust Strip -->
+<section class="bg-white border-bottom py-3">
+  <div class="container">
+    <div class="row g-3 text-center text-md-start">
+      <div class="col-6 col-md-3 d-flex align-items-center justify-content-center justify-content-md-start gap-2">
+        <i class="bi bi-truck fs-4 text-primary"></i>
+        <div class="small">
+          <div class="fw-semibold">Free Express Shipping</div>
+          <div class="text-muted">On orders over $75</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3 d-flex align-items-center justify-content-center justify-content-md-start gap-2">
+        <i class="bi bi-arrow-counterclockwise fs-4 text-primary"></i>
+        <div class="small">
+          <div class="fw-semibold">30-Day Returns</div>
+          <div class="text-muted">No-questions guarantee</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3 d-flex align-items-center justify-content-center justify-content-md-start gap-2">
+        <i class="bi bi-patch-check fs-4 text-primary"></i>
+        <div class="small">
+          <div class="fw-semibold">2-Year Warranty</div>
+          <div class="text-muted">Protected hardware</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3 d-flex align-items-center justify-content-center justify-content-md-start gap-2">
+        <i class="bi bi-headset fs-4 text-primary"></i>
+        <div class="small">
+          <div class="fw-semibold">Dedicated Support</div>
+          <div class="text-muted">7 days a week</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Shop by Category -->
+<section class="py-5">
+  <div class="container">
+    <div class="d-flex flex-wrap justify-content-between align-items-end mb-4 gap-2">
+      <div>
+        <h2 class="h3 fw-bold mb-1">Shop by Category</h2>
+        <p class="text-muted mb-0">Explore curated essentials tailored to every space.</p>
+      </div>
+      <a href="{{ url_for('main.products') }}" class="btn btn-outline-primary btn-sm rounded-pill px-3 fw-semibold">
+        View Full Catalog <i class="bi bi-arrow-right ms-1"></i>
+      </a>
+    </div>
+
+    <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-5 g-3">
+      {% for cat in categories %}
+        <div class="col">
+          <a href="{{ url_for('main.products', category=cat.slug) }}" class="vm-category-card p-3">
+            <div class="d-flex align-items-center justify-content-between mb-3">
+              <span class="vm-category-icon"><i class="bi {{ cat.icon_class }}"></i></span>
+              <span class="badge bg-light text-secondary border rounded-pill">{{ cat.product_count }} items</span>
+            </div>
+            <h3 class="h6 fw-bold mb-1">{{ cat.name }}</h3>
+            <p class="small text-muted mb-0">{{ cat.description }}</p>
+          </a>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- Featured Products -->
+<section class="pb-5">
+  <div class="container">
+    <div class="d-flex flex-wrap justify-content-between align-items-end mb-4 gap-2">
+      <div>
+        <h2 class="h3 fw-bold mb-1">Featured Picks</h2>
+        <p class="text-muted mb-0">Customer favorites and seasonal highlights.</p>
+      </div>
+      <a href="{{ url_for('main.products', sort='featured') }}" class="text-decoration-none fw-semibold">
+        See all featured <i class="bi bi-chevron-right"></i>
+      </a>
+    </div>
+
+    <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-4 g-4">
+      {% for product in featured_products %}
+        <div class="col">
+          {{ render_product_card(product) }}
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- Latest Arrivals -->
+<section class="py-5 bg-white border-top">
+  <div class="container">
+    <div class="d-flex flex-wrap justify-content-between align-items-end mb-4 gap-2">
+      <div>
+        <h2 class="h3 fw-bold mb-1">Fresh Arrivals</h2>
+        <p class="text-muted mb-0">Recently added products ready to ship.</p>
+      </div>
+      <a href="{{ url_for('main.products', sort='newest') }}" class="text-decoration-none fw-semibold">
+        Browse newest <i class="bi bi-chevron-right"></i>
+      </a>
+    </div>
+
+    <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-4 g-4">
+      {% for product in latest_products %}
+        <div class="col">
+          {{ render_product_card(product) }}
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}

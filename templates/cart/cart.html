@@ -1,0 +1,142 @@
+{% extends "base.html" %}
+
+{% block title %}Shopping Cart — {{ app_name }}{% endblock %}
+
+{% block content %}
+<section class="py-4 bg-white border-bottom">
+  <div class="container d-flex flex-wrap justify-content-between align-items-center gap-3">
+    <div>
+      <h1 class="h3 fw-bold mb-1">Your Shopping Cart</h1>
+      <p class="text-muted small mb-0">
+        {{ cart.item_count }} {{ 'item' if cart.item_count == 1 else 'items' }} ready for checkout.
+      </p>
+    </div>
+    <a href="{{ url_for('main.products') }}" class="btn btn-outline-secondary rounded-pill px-4">
+      <i class="bi bi-arrow-left me-1"></i>Continue Shopping
+    </a>
+  </div>
+</section>
+
+<section class="py-5">
+  <div class="container">
+    {% if cart['items'] %}
+      <div class="row g-4">
+        <div class="col-lg-8">
+          <div class="vm-panel p-4">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+              <h2 class="h5 fw-bold mb-0">Cart Items</h2>
+              <form method="POST" action="{{ url_for('cart.clear_cart') }}" class="m-0">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="btn btn-sm btn-outline-danger rounded-pill px-3">
+                  <i class="bi bi-trash me-1"></i>Clear Cart
+                </button>
+              </form>
+            </div>
+
+            <div class="d-grid gap-3">
+              {% for item in cart['items'] %}
+                <div class="p-3 border rounded-3 bg-light bg-opacity-50">
+                  <div class="row align-items-center g-3">
+                    <div class="col-3 col-sm-2">
+                      <a href="{{ url_for('main.product_detail', product_id=item.product_id) }}">
+                        <img
+                          src="{{ url_for('static', filename=item.image_path) }}"
+                          alt="{{ item.name }}"
+                          class="img-fluid rounded bg-white border p-1"
+                        >
+                      </a>
+                    </div>
+                    <div class="col-9 col-sm-5">
+                      <div class="small text-primary fw-semibold">{{ item.category_name }}</div>
+                      <a
+                        href="{{ url_for('main.product_detail', product_id=item.product_id) }}"
+                        class="fw-bold text-dark text-decoration-none d-block"
+                      >
+                        {{ item.name }}
+                      </a>
+                      <div class="small text-muted">
+                        Unit Price: ${{ "%.2f"|format(item.price) }} &bull; Stock: {{ item.stock_quantity }}
+                      </div>
+                    </div>
+                    <div class="col-7 col-sm-3">
+                      <form
+                        method="POST"
+                        action="{{ url_for('cart.update_item', item_id=item.item_id) }}"
+                        class="d-flex align-items-center gap-2"
+                      >
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <input
+                          type="number"
+                          name="quantity"
+                          class="form-control form-control-sm text-center"
+                          value="{{ item.quantity }}"
+                          min="0"
+                          max="{{ item.stock_quantity }}"
+                          style="width: 72px;"
+                          aria-label="Quantity"
+                        >
+                        <button type="submit" class="btn btn-sm btn-outline-dark">Update</button>
+                      </form>
+                    </div>
+                    <div class="col-5 col-sm-2 text-end">
+                      <div class="fw-bold mb-1">${{ "%.2f"|format(item.price * item.quantity) }}</div>
+                      <form method="POST" action="{{ url_for('cart.remove_item', item_id=item.item_id) }}" class="m-0">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <button type="submit" class="btn btn-link btn-sm text-danger p-0 text-decoration-none">
+                          Remove
+                        </button>
+                      </form>
+                    </div>
+                  </div>
+                </div>
+              {% endfor %}
+            </div>
+          </div>
+        </div>
+
+        <!-- Order Summary -->
+        <div class="col-lg-4">
+          <div class="vm-panel p-4">
+            <h2 class="h5 fw-bold mb-3">Order Summary</h2>
+            <div class="d-flex justify-content-between mb-2">
+              <span class="text-muted">Subtotal ({{ cart.item_count }} items)</span>
+              <span class="fw-semibold">${{ "%.2f"|format(cart.subtotal) }}</span>
+            </div>
+            <div class="d-flex justify-content-between mb-3">
+              <span class="text-muted">Shipping</span>
+              {% if cart.shipping_fee == 0 %}
+                <span class="text-success fw-semibold">FREE</span>
+              {% else %}
+                <span class="fw-semibold">${{ "%.2f"|format(cart.shipping_fee) }}</span>
+              {% endif %}
+            </div>
+            {% if cart.subtotal < 75 %}
+              <div class="alert alert-info py-2 px-3 small border-0 mb-3">
+                Add ${{ "%.2f"|format(75 - cart.subtotal) }} more to qualify for free express shipping!
+              </div>
+            {% endif %}
+            <hr>
+            <div class="d-flex justify-content-between align-items-baseline mb-4">
+              <span class="fw-bold fs-5">Total</span>
+              <span class="fw-extrabold fs-4 text-primary">${{ "%.2f"|format(cart.total) }}</span>
+            </div>
+
+            <a href="{{ url_for('orders.checkout') }}" class="btn btn-vm-primary btn-lg w-100 rounded-pill">
+              Proceed to Checkout <i class="bi bi-arrow-right ms-1"></i>
+            </a>
+          </div>
+        </div>
+      </div>
+    {% else %}
+      <div class="vm-panel p-5 text-center">
+        <i class="bi bi-cart-x display-4 text-muted d-block mb-3"></i>
+        <h2 class="h4 fw-bold mb-2">Your cart is currently empty</h2>
+        <p class="text-muted mb-4">Explore our catalog to find audio gear, workspace tools, and home essentials.</p>
+        <a href="{{ url_for('main.products') }}" class="btn btn-vm-primary rounded-pill px-4">
+          Shop All Products
+        </a>
+      </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

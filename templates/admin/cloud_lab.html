@@ -1,0 +1,129 @@
+{% extends "base.html" %}
+
+{% block title %}Cloud &amp; Post-Deploy Security Lab — Admin | {{ app_name }}{% endblock %}
+
+{% block content %}
+<section class="py-4">
+  <div class="container">
+    {% include "partials/_admin_nav.html" %}
+
+    <div class="vm-panel p-4 mb-4">
+      <h2 class="h4 fw-bold mb-1">Phase 5: Post-Deploy &amp; Cloud Misconfiguration Lab</h2>
+      <p class="text-muted small mb-0">
+        Admin-only isolated demonstrations using synthetic fixtures. Normal customer routes remain hardened.
+      </p>
+    </div>
+
+    <div class="row g-4">
+      <!-- DS-035 -->
+      <div class="col-md-6">
+        <div class="vm-panel p-4 h-100">
+          <span class="badge bg-warning-subtle text-warning-emphasis rounded-pill mb-2">DS-035</span>
+          <h3 class="h5 fw-bold">Security Misconfiguration</h3>
+          <p class="small text-muted">
+            Compares an isolated insecure Flask fixture (<code>DEBUG=True</code>, weak cookies) against the hardened configuration.
+          </p>
+          <a href="{{ url_for('post_deploy_demos.demo_security_config') }}" class="btn btn-sm btn-outline-primary rounded-pill px-3">
+            Inspect Config Comparison JSON
+          </a>
+        </div>
+      </div>
+
+      <!-- DS-036 -->
+      <div class="col-md-6">
+        <div class="vm-panel p-4 h-100">
+          <span class="badge bg-warning-subtle text-warning-emphasis rounded-pill mb-2">DS-036</span>
+          <h3 class="h5 fw-bold">Missing Security Headers</h3>
+          <p class="small text-muted">
+            Inspect HTTP headers in browser DevTools comparing the intentionally unhardened route vs. normal routes.
+          </p>
+          <div class="d-flex flex-wrap gap-2">
+            <a href="{{ url_for('post_deploy_demos.demo_missing_headers') }}" class="btn btn-sm btn-outline-danger rounded-pill px-3">
+              Vulnerable Route (Missing Headers)
+            </a>
+            <a href="{{ url_for('post_deploy_demos.demo_secure_headers') }}" class="btn btn-sm btn-outline-success rounded-pill px-3">
+              Hardened Route (Headers Present)
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- DS-037 -->
+      <div class="col-md-6">
+        <div class="vm-panel p-4 h-100">
+          <span class="badge bg-warning-subtle text-warning-emphasis rounded-pill mb-2">DS-037</span>
+          <h3 class="h5 fw-bold">CORS Misconfiguration</h3>
+          <p class="small text-muted">
+            Demonstrates wildcard/permissive localhost CORS (with credentials disabled) vs. strict origin allowlisting.
+          </p>
+          <div class="d-flex flex-wrap gap-2">
+            <a href="{{ url_for('post_deploy_demos.demo_cors_permissive') }}" class="btn btn-sm btn-outline-danger rounded-pill px-3">
+              Permissive CORS Endpoint
+            </a>
+            <a href="{{ url_for('post_deploy_demos.demo_cors_secure') }}" class="btn btn-sm btn-outline-success rounded-pill px-3">
+              Strict Allowlist Endpoint
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- DS-038 -->
+      <div class="col-md-6">
+        <div class="vm-panel p-4 h-100">
+          <span class="badge bg-warning-subtle text-warning-emphasis rounded-pill mb-2">DS-038</span>
+          <h3 class="h5 fw-bold">Insecure Direct Object Reference (IDOR)</h3>
+          <p class="small text-muted">
+            Acting as synthetic user <code>101</code> requesting synthetic invoice <code>5002</code> (owned by <code>102</code>).
+          </p>
+          <div class="d-flex flex-wrap gap-2">
+            <a href="{{ url_for('post_deploy_demos.demo_idor_vulnerable', record_id=5002, demo_user_id=101) }}" class="btn btn-sm btn-outline-danger rounded-pill px-3">
+              Vulnerable Lookup (Exposes 5002)
+            </a>
+            <a href="{{ url_for('post_deploy_demos.demo_idor_secure', record_id=5002, demo_user_id=101) }}" class="btn btn-sm btn-outline-success rounded-pill px-3">
+              Secure Lookup (403 Blocked)
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- DS-039 -->
+      <div class="col-md-6">
+        <div class="vm-panel p-4 h-100">
+          <span class="badge bg-warning-subtle text-warning-emphasis rounded-pill mb-2">DS-039</span>
+          <h3 class="h5 fw-bold">Server-Side Request Forgery (SSRF)</h3>
+          <p class="small text-muted">
+            Simulated URL fetcher using predefined mock responses (zero real network or metadata calls).
+          </p>
+          <div class="d-flex flex-wrap gap-2">
+            <a href="{{ url_for('post_deploy_demos.demo_ssrf_vulnerable', url='http://169.254.169.254/latest/meta-data/') }}" class="btn btn-sm btn-outline-danger rounded-pill px-3">
+              Simulated Unsafe Fetch (Metadata Mock)
+            </a>
+            <a href="{{ url_for('post_deploy_demos.demo_ssrf_secure', url='http://169.254.169.254/latest/meta-data/') }}" class="btn btn-sm btn-outline-success rounded-pill px-3">
+              Secure Allowlist Check (Blocked)
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- DS-040 -->
+      <div class="col-md-6">
+        <div class="vm-panel p-4 h-100">
+          <span class="badge bg-warning-subtle text-warning-emphasis rounded-pill mb-2">DS-040</span>
+          <h3 class="h5 fw-bold">Cloud Storage Misconfiguration</h3>
+          <p class="small text-muted">
+            Local simulated bucket environment demonstrating public-read misconfiguration vs. private ACL enforcement.
+          </p>
+          <div class="d-flex flex-wrap gap-2">
+            <a href="{{ url_for('post_deploy_demos.demo_cloud_storage_list', bucket='misconfigured-invoices-bucket') }}" class="btn btn-sm btn-outline-danger rounded-pill px-3">
+              List Public-Read Bucket
+            </a>
+            <a href="{{ url_for('post_deploy_demos.demo_cloud_storage_secure', bucket='misconfigured-invoices-bucket') }}" class="btn btn-sm btn-outline-success rounded-pill px-3">
+              Enforce Private ACL (403)
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

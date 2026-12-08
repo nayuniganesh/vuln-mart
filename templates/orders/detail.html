@@ -1,0 +1,167 @@
+{% extends "base.html" %}
+
+{% block title %}Order {{ order.order_number }} — {{ app_name }}{% endblock %}
+
+{% block content %}
+<section class="py-4 bg-white border-bottom">
+  <div class="container d-flex flex-wrap justify-content-between align-items-center gap-3">
+    <div>
+      <span class="badge bg-primary bg-opacity-10 text-primary rounded-pill mb-1">{{ order.status }}</span>
+      <h1 class="h3 fw-bold mb-0">Order {{ order.order_number }}</h1>
+      <p class="text-muted small mb-0">Placed on {{ order.created_at }}</p>
+    </div>
+    <div class="d-flex gap-2">
+      {% if order.status == 'Pending' %}
+        <a href="{{ url_for('orders.payment_page', order_id=order.id) }}" class="btn btn-vm-primary rounded-pill px-4">
+          <i class="bi bi-credit-card me-1"></i>Complete Payment
+        </a>
+      {% endif %}
+      {% if order.status in ('Pending', 'Confirmed') %}
+        <form method="POST" action="{{ url_for('orders.cancel_order', order_id=order.id) }}" class="m-0">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button type="submit" class="btn btn-outline-danger rounded-pill px-4">
+            Cancel Order
+          </button>
+        </form>
+      {% endif %}
+      <a href="{{ url_for('orders.order_history') }}" class="btn btn-outline-secondary rounded-pill px-4">
+        All Orders
+      </a>
+    </div>
+  </div>
+</section>
+
+<section class="py-5">
+  <div class="container">
+    <!-- Order Tracking Progress -->
+    {% set steps = ['Pending', 'Confirmed', 'Processing', 'Shipped', 'Delivered'] %}
+    <div class="vm-panel p-4 mb-4">
+      <h2 class="h6 fw-bold text-uppercase text-muted mb-3">Order Status Tracker</h2>
+      {% if order.status == 'Cancelled' %}
+        <div class="alert alert-danger mb-0 border-0">
+          <i class="bi bi-x-octagon-fill me-2"></i>This order was cancelled.
+        </div>
+      {% else %}
+        {% set current_idx = steps.index(order.status) if order.status in steps else 0 %}
+        <div class="row g-2 text-center">
+          {% for step in steps %}
+            {% set idx = loop.index0 %}
+            <div class="col">
+              <div class="p-2 rounded-3 border {% if idx <= current_idx %}bg-primary text-white border-primary{% else %}bg-light text-muted{% endif %}">
+                <div class="small fw-bold">{{ step }}</div>
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    </div>
+
+    <div class="row g-4">
+      <!-- Items Breakdown -->
+      <div class="col-lg-8">
+        <div class="vm-panel p-4 mb-4">
+          <h2 class="h5 fw-bold mb-3">Order Items</h2>
+          <div class="table-responsive">
+            <table class="table align-middle mb-0">
+              <thead class="table-light">
+                <tr>
+                  <th>Product</th>
+                  <th>SKU</th>
+                  <th>Unit Price</th>
+                  <th>Qty</th>
+                  <th class="text-end">Line Total</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for item in items %}
+                  <tr>
+                    <td>
+                      <a href="{{ url_for('main.product_detail', product_id=item.product_id) }}" class="fw-semibold text-decoration-none">
+                        {{ item.product_name }}
+                      </a>
+                    </td>
+                    <td><code class="small">{{ item.product_sku }}</code></td>
+                    <td>${{ "%.2f"|format(item.unit_price) }}</td>
+                    <td>{{ item.quantity }}</td>
+                    <td class="text-end fw-semibold">${{ "%.2f"|format(item.line_total) }}</td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Payment Transactions -->
+        <div class="vm-panel p-4">
+          <h2 class="h5 fw-bold mb-3">Payment Transactions</h2>
+          {% if payments %}
+            <div class="table-responsive">
+              <table class="table table-sm align-middle mb-0">
+                <thead class="table-light">
+                  <tr>
+                    <th>Reference</th>
+                    <th>Method</th>
+                    <th>Status</th>
+                    <th>Amount</th>
+                    <th>Notes</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% for p in payments %}
+                    <tr>
+                      <td><code class="small">{{ p.transaction_ref }}</code></td>
+                      <td class="small">{{ p.payment_method }}{% if p.card_last4 %} (•••• {{ p.card_last4 }}){% endif %}</td>
+                      <td>
+                        <span class="badge rounded-pill {% if p.payment_status == 'Success' %}bg-success-subtle text-success{% elif p.payment_status == 'Failed' %}bg-danger-subtle text-danger{% else %}bg-secondary-subtle text-secondary{% endif %}">
+                          {{ p.payment_status }}
+                        </span>
+                      </td>
+                      <td class="fw-semibold">${{ "%.2f"|format(p.amount) }}</td>
+                      <td class="small text-muted">{{ p.simulated_note }}</td>
+                    </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          {% else %}
+            <p class="small text-muted mb-0">No payment attempts recorded yet.</p>
+          {% endif %}
+        </div>
+      </div>
+
+      <!-- Shipping & Totals -->
+      <div class="col-lg-4 d-grid gap-4 align-content-start">
+        <div class="vm-panel p-4">
+          <h2 class="h5 fw-bold mb-3">Shipping Details</h2>
+          <div class="fw-semibold">{{ order.shipping_name }}</div>
+          {% if order.shipping_phone %}
+            <div class="small text-muted">{{ order.shipping_phone }}</div>
+          {% endif %}
+          <p class="small text-secondary mt-2 mb-0">{{ order.shipping_address }}</p>
+          {% if order.notes %}
+            <hr>
+            <div class="small text-muted">Note: {{ order.notes }}</div>
+          {% endif %}
+        </div>
+
+        <div class="vm-panel p-4">
+          <h2 class="h5 fw-bold mb-3">Totals</h2>
+          <div class="d-flex justify-content-between small mb-2">
+            <span class="text-muted">Subtotal</span>
+            <span>${{ "%.2f"|format(order.subtotal) }}</span>
+          </div>
+          <div class="d-flex justify-content-between small mb-2">
+            <span class="text-muted">Shipping</span>
+            <span>{{ 'FREE' if order.shipping_fee == 0 else '$%.2f'|format(order.shipping_fee) }}</span>
+          </div>
+          <hr>
+          <div class="d-flex justify-content-between align-items-baseline">
+            <span class="fw-bold">Total</span>
+            <span class="h4 fw-extrabold text-primary mb-0">${{ "%.2f"|format(order.total_amount) }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

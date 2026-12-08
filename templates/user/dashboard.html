@@ -1,0 +1,199 @@
+{% extends "base.html" %}
+{% from "partials/_product_card.html" import render_product_card with context %}
+
+{% block title %}My Dashboard — {{ app_name }}{% endblock %}
+
+{% block content %}
+<section class="py-4 bg-white border-bottom">
+  <div class="container">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+      <div class="d-flex align-items-center gap-3">
+        {% if user.profile_picture %}
+          <img
+            src="{{ url_for('uploads.serve_file', upload_id=user.profile_picture) }}"
+            alt="{{ user.full_name }}"
+            class="rounded-circle border object-fit-cover"
+            width="60"
+            height="60"
+          >
+        {% else %}
+          <div class="vm-stat-icon bg-primary text-white rounded-circle" style="width: 56px; height: 56px;">
+            <i class="bi bi-person-fill fs-4"></i>
+          </div>
+        {% endif %}
+        <div>
+          <span class="badge bg-primary bg-opacity-10 text-primary rounded-pill mb-1">Customer Account</span>
+          <h1 class="h3 fw-bold mb-0">Welcome back, {{ user.full_name }}</h1>
+          <p class="text-muted small mb-0">
+            Signed in as <strong>@{{ user.username }}</strong> &bull; {{ user.email }}
+          </p>
+        </div>
+      </div>
+      <div class="d-flex flex-wrap gap-2">
+        <a href="{{ url_for('orders.order_history') }}" class="btn btn-outline-dark rounded-pill px-3">
+          <i class="bi bi-receipt me-1"></i>My Orders
+        </a>
+        <a href="{{ url_for('uploads.manage_uploads') }}" class="btn btn-outline-dark rounded-pill px-3">
+          <i class="bi bi-folder2-open me-1"></i>My Uploads
+        </a>
+        <a href="{{ url_for('user.profile') }}" class="btn btn-outline-secondary rounded-pill px-3">
+          <i class="bi bi-person-gear me-1"></i>Edit Profile
+        </a>
+        <a href="{{ url_for('main.products') }}" class="btn btn-vm-primary rounded-pill px-3">
+          <i class="bi bi-bag me-1"></i>Browse Store
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="py-5">
+  <div class="container">
+    <!-- Account Overview Cards -->
+    <div class="row g-4 mb-5">
+      <div class="col-sm-6 col-lg-3">
+        <div class="vm-stat-card h-100">
+          <div class="d-flex align-items-center justify-content-between mb-3">
+            <span class="vm-stat-icon bg-primary bg-opacity-10 text-primary">
+              <i class="bi bi-person-badge"></i>
+            </span>
+            <span class="badge bg-success-subtle text-success rounded-pill">Active</span>
+          </div>
+          <div class="small text-muted">Profile Completion</div>
+          <div class="h4 fw-bold mb-2">{{ profile_completion }}%</div>
+          <div class="progress" style="height: 6px;">
+            <div
+              class="progress-bar bg-primary"
+              role="progressbar"
+              style="width: {{ profile_completion }}%;"
+              aria-valuenow="{{ profile_completion }}"
+              aria-valuemin="0"
+              aria-valuemax="100"
+            ></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-sm-6 col-lg-3">
+        <div class="vm-stat-card h-100">
+          <div class="d-flex align-items-center justify-content-between mb-3">
+            <span class="vm-stat-icon bg-success bg-opacity-10 text-success">
+              <i class="bi bi-box-seam"></i>
+            </span>
+            <a href="{{ url_for('orders.order_history') }}" class="small text-decoration-none fw-semibold">View all</a>
+          </div>
+          <div class="small text-muted">Total Orders</div>
+          <div class="h4 fw-bold mb-1">{{ order_count }}</div>
+          <span class="small text-muted">Track status &amp; invoices</span>
+        </div>
+      </div>
+
+      <div class="col-sm-6 col-lg-3">
+        <div class="vm-stat-card h-100">
+          <div class="d-flex align-items-center justify-content-between mb-3">
+            <span class="vm-stat-icon bg-info bg-opacity-10 text-info">
+              <i class="bi bi-geo-alt"></i>
+            </span>
+            <a href="{{ url_for('user.profile') }}" class="small text-decoration-none fw-semibold">Update</a>
+          </div>
+          <div class="small text-muted">Shipping Address</div>
+          <div class="small fw-semibold mt-1">
+            {% if user.shipping_address %}
+              {{ user.shipping_address }}
+            {% else %}
+              <span class="text-muted fw-normal">No address saved yet.</span>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+
+      <div class="col-sm-6 col-lg-3">
+        <div class="vm-stat-card h-100">
+          <div class="d-flex align-items-center justify-content-between mb-3">
+            <span class="vm-stat-icon bg-warning bg-opacity-10 text-warning">
+              <i class="bi bi-folder2-open"></i>
+            </span>
+            <a href="{{ url_for('uploads.manage_uploads') }}" class="small text-decoration-none fw-semibold">Manage</a>
+          </div>
+          <div class="small text-muted">Uploaded Files</div>
+          <div class="h4 fw-bold mb-1">{{ upload_count }}</div>
+          <span class="small text-muted">{{ total_catalog_count }} catalog items available</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Recent Orders -->
+    <div class="vm-panel p-4 mb-5">
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <div>
+          <h2 class="h5 fw-bold mb-0">Recent Orders</h2>
+          <p class="small text-muted mb-0">Track your latest purchases and payment status.</p>
+        </div>
+        <a href="{{ url_for('orders.order_history') }}" class="btn btn-sm btn-outline-primary rounded-pill px-3">
+          Full Order History
+        </a>
+      </div>
+
+      {% if recent_orders %}
+        <div class="table-responsive">
+          <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+              <tr>
+                <th>Order #</th>
+                <th>Date</th>
+                <th>Status</th>
+                <th>Payment</th>
+                <th>Total</th>
+                <th class="text-end">Details</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for order in recent_orders %}
+                <tr>
+                  <td class="fw-semibold">{{ order.order_number }}</td>
+                  <td class="small text-muted">{{ order.created_at[:10] if order.created_at else '' }}</td>
+                  <td>
+                    <span class="badge rounded-pill {% if order.status == 'Delivered' %}bg-success-subtle text-success{% elif order.status == 'Cancelled' %}bg-danger-subtle text-danger{% elif order.status == 'Pending' %}bg-warning-subtle text-warning-emphasis{% else %}bg-primary-subtle text-primary{% endif %}">
+                      {{ order.status }}
+                    </span>
+                  </td>
+                  <td class="small">{{ order.payment_status or 'Pending' }}</td>
+                  <td class="fw-semibold">${{ "%.2f"|format(order.total_amount) }}</td>
+                  <td class="text-end">
+                    <a href="{{ url_for('orders.order_detail', order_id=order.id) }}" class="btn btn-sm btn-outline-dark rounded-pill px-3">
+                      View
+                    </a>
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <div class="text-center py-4 text-muted small">
+          You haven't placed any orders yet. <a href="{{ url_for('main.products') }}">Start shopping</a>.
+        </div>
+      {% endif %}
+    </div>
+
+    <!-- Recommended Products -->
+    <div class="d-flex justify-content-between align-items-end mb-4">
+      <div>
+        <h2 class="h4 fw-bold mb-1">Recommended for You</h2>
+        <p class="text-muted small mb-0">Hand-picked top-rated items from across the store.</p>
+      </div>
+      <a href="{{ url_for('main.products') }}" class="text-decoration-none fw-semibold small">
+        View all <i class="bi bi-chevron-right"></i>
+      </a>
+    </div>
+
+    <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-4 g-4">
+      {% for product in recommended_products %}
+        <div class="col">
+          {{ render_product_card(product) }}
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}

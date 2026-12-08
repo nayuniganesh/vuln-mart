@@ -1,0 +1,61 @@
+<footer class="vm-footer pt-5 pb-4 mt-5">
+  <div class="container">
+    <div class="row g-4 pb-4 border-bottom border-secondary-subtle border-opacity-25">
+      <div class="col-lg-4">
+        <div class="d-flex align-items-center gap-2 mb-3">
+          <span class="vm-brand-mark"><i class="bi bi-bag-check-fill"></i></span>
+          <span class="fs-4 fw-bold text-white">{{ app_name }}</span>
+        </div>
+        <p class="small mb-3">
+          Curated everyday electronics, workspace essentials, homeware, and lifestyle gear
+          crafted for quality and modern living.
+        </p>
+        <div class="d-flex gap-3 fs-5">
+          <a href="{{ url_for('main.products') }}" aria-label="Storefront"><i class="bi bi-shop"></i></a>
+          <a href="{{ url_for('main.products', category='electronics-audio') }}" aria-label="Audio"><i class="bi bi-headphones"></i></a>
+          <a href="{{ url_for('main.products', category='workspace-gear') }}" aria-label="Workspace"><i class="bi bi-laptop"></i></a>
+        </div>
+      </div>
+
+      <div class="col-6 col-lg-2">
+        <h6 class="text-white fw-semibold mb-3">Shop</h6>
+        <ul class="list-unstyled small d-grid gap-2">
+          <li><a href="{{ url_for('main.products') }}">All Products</a></li>
+          {% for cat in nav_categories[:4] %}
+            <li>
+              <a href="{{ url_for('main.products', category=cat.slug) }}">{{ cat.name }}</a>
+            </li>
+          {% endfor %}
+        </ul>
+      </div>
+
+      <div class="col-6 col-lg-3">
+        <h6 class="text-white fw-semibold mb-3">Customer Account</h6>
+        <ul class="list-unstyled small d-grid gap-2">
+          {% if current_user %}
+            <li><a href="{{ url_for('user.dashboard') }}">My Dashboard</a></li>
+            <li><a href="{{ url_for('user.profile') }}">Profile &amp; Address</a></li>
+          {% else %}
+            <li><a href="{{ url_for('auth.login') }}">Customer Sign In</a></li>
+            <li><a href="{{ url_for('auth.register') }}">Register Account</a></li>
+          {% endif %}
+          <li><a href="{{ url_for('admin.login') }}">Store Administration</a></li>
+        </ul>
+      </div>
+
+      <div class="col-lg-3">
+        <h6 class="text-white fw-semibold mb-3">Customer Care</h6>
+        <ul class="list-unstyled small d-grid gap-2">
+          <li><i class="bi bi-shield-check me-2 text-primary"></i>2-Year Standard Warranty</li>
+          <li><i class="bi bi-arrow-repeat me-2 text-primary"></i>30-Day Hassle-Free Returns</li>
+          <li><i class="bi bi-envelope me-2 text-primary"></i>support@vulnmart.local</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="d-flex flex-column flex-sm-row justify-content-between align-items-center pt-3 small">
+      <span>&copy; {{ current_year }} {{ app_name }} Retail. All rights reserved.</span>
+      <span class="mt-2 mt-sm-0">Built with quality &amp; care for everyday shoppers.</span>
+    </div>
+  </div>
+</footer>

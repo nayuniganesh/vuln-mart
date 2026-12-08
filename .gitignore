@@ -1,0 +1,9 @@
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+database/*.db
+uploads/
+app/sast_fixtures/sandbox_uploads/
+.env

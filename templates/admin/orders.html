@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+
+{% block title %}Orders &amp; Payments — Admin | {{ app_name }}{% endblock %}
+
+{% block content %}
+<section class="py-4">
+  <div class="container">
+    {% include "partials/_admin_nav.html" %}
+
+    <div class="vm-panel p-4 mb-4">
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+        <div>
+          <h2 class="h5 fw-bold mb-0">Customer Orders</h2>
+          <p class="small text-muted mb-0">Filter orders and update fulfillment status.</p>
+        </div>
+
+        <form method="GET" action="{{ url_for('admin.manage_orders') }}" class="d-flex gap-2">
+          <select name="status" class="form-select form-select-sm" style="width: 170px;">
+            <option value="">All Statuses</option>
+            {% for st in valid_statuses %}
+              <option value="{{ st }}" {% if status_filter == st %}selected{% endif %}>{{ st }}</option>
+            {% endfor %}
+          </select>
+          <button type="submit" class="btn btn-sm btn-dark px-3">Filter</button>
+        </form>
+      </div>
+
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead class="table-light">
+            <tr>
+              <th>Order #</th>
+              <th>Customer</th>
+              <th>Items</th>
+              <th>Total</th>
+              <th>Payment</th>
+              <th>Status Update</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for order in orders %}
+              <tr>
+                <td>
+                  <div class="fw-bold">{{ order.order_number }}</div>
+                  <div class="small text-muted">{{ order.created_at[:16] if order.created_at else '' }}</div>
+                </td>
+                <td class="small">{{ order.customer_name }} (@{{ order.customer_username }})</td>
+                <td>{{ order.item_count }}</td>
+                <td class="fw-semibold">${{ "%.2f"|format(order.total_amount) }}</td>
+                <td class="small">
+                  {{ order.payment_method or 'N/A' }}
+                  {% if order.payment_status %}
+                    <span class="badge bg-light text-dark border">{{ order.payment_status }}</span>
+                  {% endif %}
+                </td>
+                <td>
+                  <form
+                    method="POST"
+                    action="{{ url_for('admin.update_order_status', order_id=order.id) }}"
+                    class="d-flex align-items-center gap-2"
+                  >
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <select name="status" class="form-select form-select-sm" style="width: 140px;">
+                      {% for st in valid_statuses %}
+                        <option value="{{ st }}" {% if order.status == st %}selected{% endif %}>{{ st }}</option>
+                      {% endfor %}
+                    </select>
+                    <button type="submit" class="btn btn-sm btn-outline-primary">Save</button>
+                  </form>
+                </td>
+              </tr>
+            {% else %}
+              <tr><td colspan="6" class="text-center py-4 text-muted">No orders found.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="vm-panel p-4">
+      <h2 class="h5 fw-bold mb-3">Simulated Payment Transactions</h2>
+      <div class="table-responsive">
+        <table class="table table-sm table-hover align-middle mb-0">
+          <thead class="table-light">
+            <tr>
+              <th>Transaction Ref</th>
+              <th>Order #</th>
+              <th>Customer</th>
+              <th>Method</th>
+              <th>Status</th>
+              <th>Amount</th>
+              <th>Notes</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for p in payments %}
+              <tr>
+                <td><code class="small">{{ p.transaction_ref }}</code></td>
+                <td class="small fw-semibold">{{ p.order_number }}</td>
+                <td class="small">@{{ p.customer_username }}</td>
+                <td class="small">{{ p.payment_method }}</td>
+                <td>
+                  <span class="badge rounded-pill {% if p.payment_status == 'Success' %}bg-success-subtle text-success{% elif p.payment_status == 'Failed' %}bg-danger-subtle text-danger{% else %}bg-secondary-subtle text-secondary{% endif %}">
+                    {{ p.payment_status }}
+                  </span>
+                </td>
+                <td class="fw-semibold">${{ "%.2f"|format(p.amount) }}</td>
+                <td class="small text-muted">{{ p.simulated_note }}</td>
+              </tr>
+            {% else %}
+              <tr><td colspan="7" class="text-center py-3 text-muted">No payment records found.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

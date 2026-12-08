@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+
+{% block title %}Manage Users — Admin | {{ app_name }}{% endblock %}
+
+{% block content %}
+<section class="py-4">
+  <div class="container">
+    {% include "partials/_admin_nav.html" %}
+
+    <div class="vm-panel p-4">
+      <h2 class="h5 fw-bold mb-3">Registered Customers</h2>
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead class="table-light">
+            <tr>
+              <th>Customer</th>
+              <th>Email</th>
+              <th>Orders</th>
+              <th>Reviews</th>
+              <th>Joined</th>
+              <th>Status</th>
+              <th class="text-end">Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for u in users %}
+              <tr>
+                <td>
+                  <div class="fw-semibold">{{ u.full_name }}</div>
+                  <div class="small text-muted">@{{ u.username }}</div>
+                </td>
+                <td class="small">{{ u.email }}</td>
+                <td>{{ u.order_count }}</td>
+                <td>{{ u.review_count }}</td>
+                <td class="small text-muted">{{ u.created_at[:10] if u.created_at else '' }}</td>
+                <td>
+                  <span class="badge rounded-pill {{ 'bg-success-subtle text-success' if u.is_active else 'bg-secondary-subtle text-secondary' }}">
+                    {{ 'Active' if u.is_active else 'Inactive' }}
+                  </span>
+                </td>
+                <td class="text-end">
+                  <form method="POST" action="{{ url_for('admin.toggle_user_status', user_id=u.id) }}" class="m-0">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" class="btn btn-sm btn-outline-dark rounded-pill px-3">
+                      {{ 'Deactivate' if u.is_active else 'Activate' }}
+                    </button>
+                  </form>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,153 @@
+{% extends "base.html" %}
+
+{% block title %}My Uploads — {{ app_name }}{% endblock %}
+
+{% block content %}
+<section class="py-4 bg-white border-bottom">
+  <div class="container d-flex flex-wrap justify-content-between align-items-center gap-3">
+    <div>
+      <h1 class="h3 fw-bold mb-1">Profile Pictures &amp; Documents</h1>
+      <p class="text-muted small mb-0">Upload, preview, download, or remove your personal files securely.</p>
+    </div>
+    <a href="{{ url_for('user.profile') }}" class="btn btn-outline-secondary rounded-pill px-4">
+      <i class="bi bi-arrow-left me-1"></i>Back to Profile
+    </a>
+  </div>
+</section>
+
+<section class="py-5">
+  <div class="container">
+    <div class="row g-4 mb-5">
+      <!-- Profile Picture Upload -->
+      <div class="col-md-6">
+        <div class="vm-panel p-4 h-100">
+          <h2 class="h5 fw-bold mb-2"><i class="bi bi-person-bounding-box me-2 text-primary"></i>Upload Profile Picture</h2>
+          <p class="small text-muted mb-3">Allowed formats: PNG, JPG, JPEG, WEBP (max 2 MB).</p>
+          <form method="POST" action="{{ url_for('uploads.upload_profile_picture') }}" enctype="multipart/form-data">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <div class="mb-3">
+              <input type="file" class="form-control" name="file" accept=".png,.jpg,.jpeg,.webp" required>
+            </div>
+            <button type="submit" class="btn btn-vm-primary rounded-pill px-4">
+              <i class="bi bi-upload me-1"></i>Upload Avatar
+            </button>
+          </form>
+        </div>
+      </div>
+
+      <!-- Document Upload -->
+      <div class="col-md-6">
+        <div class="vm-panel p-4 h-100">
+          <h2 class="h5 fw-bold mb-2"><i class="bi bi-file-earmark-arrow-up me-2 text-primary"></i>Upload Customer Document</h2>
+          <p class="small text-muted mb-3">Allowed formats: PDF, TXT, PNG, JPG, JPEG (max 2 MB).</p>
+          <form method="POST" action="{{ url_for('uploads.upload_document') }}" enctype="multipart/form-data">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <div class="mb-2">
+              <input type="file" class="form-control" name="file" accept=".pdf,.txt,.png,.jpg,.jpeg" required>
+            </div>
+            <div class="mb-3">
+              <input
+                type="text"
+                class="form-control form-control-sm"
+                name="description"
+                placeholder="Optional note (e.g., Warranty receipt, tax exemption)"
+                maxlength="200"
+              >
+            </div>
+            <button type="submit" class="btn btn-outline-dark rounded-pill px-4">
+              <i class="bi bi-cloud-upload me-1"></i>Upload Document
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- Uploaded Files List -->
+    <div class="vm-panel p-4">
+      <h2 class="h5 fw-bold mb-3">Your Uploaded Files</h2>
+      {% if uploads %}
+        <div class="table-responsive">
+          <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+              <tr>
+                <th>File</th>
+                <th>Type</th>
+                <th>Size</th>
+                <th>Uploaded</th>
+                <th class="text-end">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for file in uploads %}
+                <tr>
+                  <td>
+                    <div class="d-flex align-items-center gap-3">
+                      {% if file.mime_type.startswith('image/') %}
+                        <img
+                          src="{{ url_for('uploads.serve_file', upload_id=file.id) }}"
+                          alt="{{ file.original_filename }}"
+                          width="42"
+                          height="42"
+                          class="rounded border object-fit-cover"
+                        >
+                      {% else %}
+                        <span class="vm-stat-icon bg-light text-primary border" style="width: 42px; height: 42px;">
+                          <i class="bi bi-file-earmark-text"></i>
+                        </span>
+                      {% endif %}
+                      <div>
+                        <div class="fw-semibold">{{ file.original_filename }}</div>
+                        {% if file.description %}
+                          <div class="small text-muted">{{ file.description }}</div>
+                        {% endif %}
+                      </div>
+                    </div>
+                  </td>
+                  <td>
+                    <span class="badge bg-light text-dark border rounded-pill">
+                      {{ 'Profile Picture' if file.upload_type == 'profile_picture' else 'Document' }}
+                    </span>
+                  </td>
+                  <td class="small text-muted">{{ "%.1f"|format(file.file_size / 1024) }} KB</td>
+                  <td class="small text-muted">{{ file.created_at[:16] if file.created_at else '' }}</td>
+                  <td class="text-end text-nowrap">
+                    <a
+                      href="{{ url_for('uploads.serve_file', upload_id=file.id) }}"
+                      target="_blank"
+                      class="btn btn-sm btn-outline-secondary"
+                      title="Preview"
+                    >
+                      <i class="bi bi-eye"></i>
+                    </a>
+                    <a
+                      href="{{ url_for('uploads.serve_file', upload_id=file.id, download=1) }}"
+                      class="btn btn-sm btn-outline-primary"
+                      title="Download"
+                    >
+                      <i class="bi bi-download"></i>
+                    </a>
+                    <form
+                      method="POST"
+                      action="{{ url_for('uploads.delete_upload', upload_id=file.id) }}"
+                      class="d-inline"
+                    >
+                      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                      <button type="submit" class="btn btn-sm btn-outline-danger" title="Delete">
+                        <i class="bi bi-trash"></i>
+                      </button>
+                    </form>
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <div class="text-center py-4 text-muted small">
+          You have not uploaded any files yet.
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,164 @@
+{% extends "base.html" %}
+{% from "partials/_product_card.html" import render_product_card with context %}
+
+{% block title %}
+  {% if selected_category %}{{ selected_category.name }} | {% endif %}Products — {{ app_name }}
+{% endblock %}
+
+{% block content %}
+<section class="py-4 bg-white border-bottom">
+  <div class="container">
+    <nav aria-label="breadcrumb">
+      <ol class="breadcrumb small mb-2">
+        <li class="breadcrumb-item"><a href="{{ url_for('main.index') }}" class="text-decoration-none">Home</a></li>
+        <li class="breadcrumb-item {% if not selected_category %}active{% endif %}">
+          {% if selected_category %}
+            <a href="{{ url_for('main.products') }}" class="text-decoration-none">Products</a>
+          {% else %}
+            Products
+          {% endif %}
+        </li>
+        {% if selected_category %}
+          <li class="breadcrumb-item active" aria-current="page">{{ selected_category.name }}</li>
+        {% endif %}
+      </ol>
+    </nav>
+
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+      <div>
+        <h1 class="h2 fw-bold mb-1">
+          {% if selected_category %}
+            {{ selected_category.name }}
+          {% elif search_query %}
+            Search Results for "{{ search_query }}"
+          {% else %}
+            All Products
+          {% endif %}
+        </h1>
+        <p class="text-muted mb-0">
+          Showing {{ total_count }} {{ 'product' if total_count == 1 else 'products' }}
+          {% if search_query and selected_category %}
+            matching "{{ search_query }}" in {{ selected_category.name }}
+          {% endif %}
+        </p>
+      </div>
+
+      <!-- Sort Selector -->
+      <form method="GET" action="{{ url_for('main.products') }}" class="d-flex align-items-center gap-2">
+        {% if search_query %}<input type="hidden" name="q" value="{{ search_query }}">{% endif %}
+        {% if category_slug %}<input type="hidden" name="category" value="{{ category_slug }}">{% endif %}
+        <label for="sortSelect" class="small text-muted fw-semibold text-nowrap">Sort by:</label>
+        <select
+          id="sortSelect"
+          name="sort"
+          class="form-select form-select-sm rounded-pill px-3"
+          data-auto-submit="true"
+        >
+          <option value="featured" {% if sort_by == 'featured' %}selected{% endif %}>Featured</option>
+          <option value="rating" {% if sort_by == 'rating' %}selected{% endif %}>Top Rated</option>
+          <option value="price_asc" {% if sort_by == 'price_asc' %}selected{% endif %}>Price: Low to High</option>
+          <option value="price_desc" {% if sort_by == 'price_desc' %}selected{% endif %}>Price: High to Low</option>
+          <option value="newest" {% if sort_by == 'newest' %}selected{% endif %}>Newest Arrivals</option>
+        </select>
+      </form>
+    </div>
+  </div>
+</section>
+
+<section class="py-5">
+  <div class="container">
+    <div class="row g-4">
+      <!-- Category Sidebar -->
+      <aside class="col-lg-3">
+        <div class="vm-panel p-3 p-lg-4">
+          <h2 class="h6 fw-bold text-uppercase text-muted mb-3">Categories</h2>
+          <div class="list-group list-group-flush">
+            <a
+              href="{{ url_for('main.products', q=search_query or None, sort=sort_by) }}"
+              class="list-group-item list-group-item-action border-0 rounded-3 d-flex justify-content-between align-items-center {% if not category_slug %}active{% endif %}"
+            >
+              <span><i class="bi bi-grid me-2"></i>All Categories</span>
+            </a>
+            {% for cat in categories %}
+              <a
+                href="{{ url_for('main.products', category=cat.slug, q=search_query or None, sort=sort_by) }}"
+                class="list-group-item list-group-item-action border-0 rounded-3 d-flex justify-content-between align-items-center {% if category_slug == cat.slug %}active{% endif %}"
+              >
+                <span><i class="bi {{ cat.icon_class }} me-2"></i>{{ cat.name }}</span>
+                <span class="badge rounded-pill {% if category_slug == cat.slug %}bg-white text-primary{% else %}bg-light text-secondary{% endif %}">
+                  {{ cat.product_count }}
+                </span>
+              </a>
+            {% endfor %}
+          </div>
+
+          {% if search_query or category_slug %}
+            <hr class="my-3">
+            <a href="{{ url_for('main.products') }}" class="btn btn-outline-secondary btn-sm w-100 rounded-pill">
+              <i class="bi bi-x-circle me-1"></i>Clear All Filters
+            </a>
+          {% endif %}
+        </div>
+      </aside>
+
+      <!-- Product Grid -->
+      <div class="col-lg-9">
+        {% if products %}
+          <div class="row row-cols-1 row-cols-sm-2 row-cols-xl-3 g-4">
+            {% for product in products %}
+              <div class="col">
+                {{ render_product_card(product) }}
+              </div>
+            {% endfor %}
+          </div>
+
+          <!-- Pagination -->
+          {% if total_pages > 1 %}
+            <nav class="mt-5" aria-label="Catalog pagination">
+              <ul class="pagination justify-content-center">
+                <li class="page-item {% if page <= 1 %}disabled{% endif %}">
+                  <a
+                    class="page-link"
+                    href="{{ url_for('main.products', page=page-1, q=search_query or None, category=category_slug or None, sort=sort_by) }}"
+                  >
+                    Previous
+                  </a>
+                </li>
+                {% for p in range(1, total_pages + 1) %}
+                  <li class="page-item {% if p == page %}active{% endif %}">
+                    <a
+                      class="page-link"
+                      href="{{ url_for('main.products', page=p, q=search_query or None, category=category_slug or None, sort=sort_by) }}"
+                    >
+                      {{ p }}
+                    </a>
+                  </li>
+                {% endfor %}
+                <li class="page-item {% if page >= total_pages %}disabled{% endif %}">
+                  <a
+                    class="page-link"
+                    href="{{ url_for('main.products', page=page+1, q=search_query or None, category=category_slug or None, sort=sort_by) }}"
+                  >
+                    Next
+                  </a>
+                </li>
+              </ul>
+            </nav>
+          {% endif %}
+        {% else %}
+          <div class="vm-panel p-5 text-center">
+            <i class="bi bi-search fs-1 text-muted d-block mb-3"></i>
+            <h3 class="h5 fw-bold mb-2">No matching products found</h3>
+            <p class="text-muted mb-4">
+              Try adjusting your search keywords or browsing another category.
+            </p>
+            <a href="{{ url_for('main.products') }}" class="btn btn-vm-primary rounded-pill px-4">
+              Reset Filters
+            </a>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

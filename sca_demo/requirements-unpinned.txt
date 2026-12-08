@@ -1,0 +1,8 @@
+# DS-049: Unpinned Dependencies Demonstration (Static Fixture Only)
+# Lack of version constraints leads to non-reproducible builds and unexpected breaking or vulnerable upgrades.
+
+Flask
+Werkzeug
+Jinja2
+requests
+PyYAML

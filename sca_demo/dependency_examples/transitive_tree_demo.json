@@ -1,0 +1,39 @@
+{
+  "ds_id": "DS-051",
+  "title": "Known Vulnerable Transitive Dependency (Synthetic SBOM / Tree Demonstration)",
+  "note": "Static synthetic dependency graph only. Neither package is installed in VulnMart's active .venv.",
+  "vulnerable_tree": {
+    "application": "vulnmart-storefront",
+    "direct_dependencies": [
+      {
+        "name": "demo-report-exporter",
+        "version": "1.4.0",
+        "transitive_dependencies": [
+          {
+            "name": "PyYAML",
+            "installed_version": "5.3.1",
+            "status": "vulnerable",
+            "advisory_summary": "Historical arbitrary code execution risk via yaml.load() in versions prior to 5.4 / 6.0.1.",
+            "patched_version": ">=6.0.1"
+          }
+        ]
+      }
+    ]
+  },
+  "remediated_tree": {
+    "application": "vulnmart-storefront",
+    "direct_dependencies": [
+      {
+        "name": "demo-report-exporter",
+        "version": "2.1.0",
+        "transitive_dependencies": [
+          {
+            "name": "PyYAML",
+            "installed_version": "6.0.2",
+            "status": "patched"
+          }
+        ]
+      }
+    ]
+  }
+}

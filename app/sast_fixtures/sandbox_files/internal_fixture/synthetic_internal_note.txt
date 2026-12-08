@@ -1,0 +1,3 @@
+DS-022 Synthetic Internal Fixture File
+This synthetic text file resides inside sandbox_files/internal_fixture/ to demonstrate
+path traversal from public_docs/ without exposing any real host or application files.
